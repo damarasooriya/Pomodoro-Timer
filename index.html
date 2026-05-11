@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="graphite">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description" content="Pomodoro Focus — Cinematic productivity timer">
+  <meta name="theme-color" content="#111111">
+  <title>25:00 · Focus — Pomo</title>
+
+  <!-- Preconnect fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+  <!-- CSS -->
+  <link rel="stylesheet" href="css/themes.css">
+  <link rel="stylesheet" href="css/main.css">
+  <link rel="stylesheet" href="css/animations.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+
+<body>
+
+  <!-- ══════════════════════════════════════════════
+       WALLPAPER LAYER (z-index: 0)
+       ══════════════════════════════════════════════ -->
+  <div id="wallpaper-layer" style="display:none;">
+    <video
+      id="wallpaper-video"
+      muted
+      loop
+      playsinline
+      preload="auto"
+      aria-hidden="true"
+    ></video>
+    <div id="wallpaper-overlay"></div>
+  </div>
+
+
+  <!-- ══════════════════════════════════════════════
+       APP SHELL (z-index: 1)
+       ══════════════════════════════════════════════ -->
+  <div id="app">
+
+    <!-- ── TOP NAV ──────────────────────────────── -->
+    <header id="topbar" role="banner">
+
+      <div class="topbar-left">
+        <span class="app-wordmark">Pomo</span>
+      </div>
+
+      <!-- Mode selector -->
+      <nav class="topbar-center" aria-label="Timer modes">
+        <button class="mode-btn active" data-mode="focus"       aria-label="Focus mode">Focus</button>
+        <button class="mode-btn"        data-mode="short-break" aria-label="Short break">Short</button>
+        <button class="mode-btn"        data-mode="long-break"  aria-label="Long break">Long</button>
+      </nav>
+
+      <!-- Action buttons -->
+      <div class="topbar-right" role="toolbar" aria-label="App controls">
+        <button
+          class="icon-btn"
+          id="btn-tasks"
+          data-panel="tasks"
+          aria-label="Tasks"
+          title="Tasks (T)"
+        >☰</button>
+
+        <button
+          class="icon-btn"
+          id="btn-analytics"
+          data-panel="analytics"
+          aria-label="Analytics"
+          title="Analytics (A)"
+        >◎</button>
+
+        <button
+          class="icon-btn"
+          id="btn-settings"
+          data-panel="settings"
+          aria-label="Settings"
+          title="Settings (,)"
+        >⚙</button>
+      </div>
+
+    </header>
+
+
+    <!-- ── MAIN CONTENT ─────────────────────────── -->
+    <main id="main-content" role="main">
+
+      <!-- Timer view -->
+      <section id="timer-view" aria-label="Pomodoro timer">
+
+        <!-- Circular timer ring -->
+        <div class="timer-ring-wrapper" role="img" aria-label="Timer progress ring">
+          <svg
+            id="timer-svg"
+            width="280"
+            height="280"
+            viewBox="0 0 280 280"
+            xmlns="http://www.w3.org/2000/svg"
+            aria-hidden="true"
+          >
+            <!-- Outer glow ring -->
+            <circle class="timer-glow"    cx="140" cy="140" r="132"/>
+            <!-- Background track -->
+            <circle class="timer-track"   cx="140" cy="140" r="120"/>
+            <!-- Progress arc -->
+            <circle class="timer-progress" cx="140" cy="140" r="120"/>
+          </svg>
+
+          <!-- Timer face (absolute center) -->
+          <div class="timer-face">
+            <div id="timer-display" aria-live="polite" aria-label="Time remaining">25:00</div>
+            <div id="timer-session-label">FOCUS</div>
+
+            <!-- Session progress dots -->
+            <div class="session-dots" id="session-dots" aria-label="Session progress">
+              <!-- Rendered by JS -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Playback controls -->
+        <div class="timer-controls" role="group" aria-label="Timer controls">
+          <button
+            class="ctrl-btn-secondary"
+            id="reset-btn"
+            aria-label="Reset timer (R)"
+            title="Reset (R)"
+          >↺</button>
+
+          <button
+            class="ctrl-btn-primary"
+            id="play-btn"
+            aria-label="Start timer (Space)"
+            title="Start / Pause (Space)"
+          >▶</button>
+
+          <button
+            class="ctrl-btn-secondary"
+            id="skip-btn"
+            aria-label="Skip session (S)"
+            title="Skip (S)"
+          >⏭</button>
+        </div>
+
+
+      </section>
+
+    </main>
+
+  </div><!-- /#app -->
+
+
+  <!-- ══════════════════════════════════════════════
+       PANEL BACKDROP
+       ══════════════════════════════════════════════ -->
+  <div id="panel-backdrop" aria-hidden="true"></div>
+
+
+  <!-- ══════════════════════════════════════════════
+       TASKS PANEL
+       ══════════════════════════════════════════════ -->
+  <aside id="panel-tasks" class="panel" aria-label="Tasks" role="complementary">
+
+    <div class="panel-header">
+      <h2 class="panel-title">Tasks</h2>
+      <button class="icon-btn panel-close" aria-label="Close tasks panel">✕</button>
+    </div>
+
+    <div class="panel-body">
+
+      <!-- Add task row -->
+      <div class="task-input-row">
+        <input
+          type="text"
+          id="task-input"
+          class="task-input"
+          placeholder="Add a task…"
+          maxlength="120"
+          aria-label="New task name"
+          autocomplete="off"
+        >
+        <!-- Pomodoro count for new task -->
+        <input
+          type="number"
+          id="task-pomodoros"
+          class="duration-input"
+          value="1"
+          min="1"
+          max="20"
+          title="Estimated pomodoros"
+          aria-label="Estimated sessions"
+          style="width:52px;"
+        >
+        <button
+          class="add-task-btn"
+          id="add-task-btn"
+          aria-label="Add task"
+        >+</button>
+      </div>
+
+      <!-- Task list -->
+      <div id="task-list" role="list" aria-label="Task list">
+        <!-- Rendered by TasksUI.render() -->
+      </div>
+
+    </div>
+  </aside>
+
+
+  <!-- ══════════════════════════════════════════════
+       ANALYTICS PANEL
+       ══════════════════════════════════════════════ -->
+  <aside id="panel-analytics" class="panel" aria-label="Analytics" role="complementary">
+
+    <div class="panel-header">
+      <h2 class="panel-title">Analytics</h2>
+      <button class="icon-btn panel-close" aria-label="Close analytics panel">✕</button>
+    </div>
+
+    <div class="panel-body scrollable">
+      <div id="analytics-content">
+        <!-- Rendered by Analytics.render() on open -->
+      </div>
+    </div>
+  </aside>
+
+
+  <!-- ══════════════════════════════════════════════
+       SETTINGS PANEL
+       ══════════════════════════════════════════════ -->
+  <aside id="panel-settings" class="panel" aria-label="Settings" role="complementary">
+
+    <div class="panel-header">
+      <h2 class="panel-title">Settings</h2>
+      <button class="icon-btn panel-close" aria-label="Close settings panel">✕</button>
+    </div>
+
+    <div class="panel-body scrollable">
+
+      <!-- ── TIMER ─────────────────────────────── -->
+      <section class="settings-section">
+        <h3 class="settings-section-title">Timer</h3>
+
+        <div class="settings-row">
+          <div>
+            <div class="settings-row-label">Focus duration</div>
+            <div class="settings-row-sub">minutes per focus session</div>
+          </div>
+          <input type="number" id="set-focus-dur" class="duration-input"
+            min="1" max="120" value="25" aria-label="Focus duration in minutes">
+        </div>
+
+        <div class="settings-row">
+          <div>
+            <div class="settings-row-label">Short break</div>
+            <div class="settings-row-sub">minutes</div>
+          </div>
+          <input type="number" id="set-short-dur" class="duration-input"
+            min="1" max="60" value="5" aria-label="Short break duration">
+        </div>
+
+        <div class="settings-row">
+          <div>
+            <div class="settings-row-label">Long break</div>
+            <div class="settings-row-sub">minutes</div>
+          </div>
+          <input type="number" id="set-long-dur" class="duration-input"
+            min="1" max="120" value="15" aria-label="Long break duration">
+        </div>
+
+        <div class="settings-row">
+          <div>
+            <div class="settings-row-label">Long break after</div>
+            <div class="settings-row-sub">focus sessions</div>
+          </div>
+          <input type="number" id="set-sessions-long" class="duration-input"
+            min="2" max="10" value="4" aria-label="Sessions until long break">
+        </div>
+
+        <div class="settings-row">
+          <div class="settings-row-label">Auto-start breaks</div>
+          <label class="toggle">
+            <input type="checkbox" id="set-auto-breaks" aria-label="Auto-start breaks">
+            <div class="toggle-track"></div>
+          </label>
+        </div>
+
+        <div class="settings-row">
+          <div class="settings-row-label">Auto-start focus</div>
+          <label class="toggle">
+            <input type="checkbox" id="set-auto-focus" aria-label="Auto-start focus sessions">
+            <div class="toggle-track"></div>
+          </label>
+        </div>
+      </section>
+
+      <!-- ── THEME ──────────────────────────────── -->
+      <section class="settings-section">
+        <h3 class="settings-section-title">Theme</h3>
+        <div id="theme-swatches" class="theme-grid">
+          <!-- Rendered by Settings.populate() -->
+        </div>
+      </section>
+
+      <!-- ── NOTIFICATION SOUND ─────────────────── -->
+      <section class="settings-section">
+        <h3 class="settings-section-title">Session Alert Sound</h3>
+
+        <div id="sound-options">
+          <!-- Rendered by Settings.populate() -->
+        </div>
+
+        <!-- Hidden file input for custom sound -->
+        <input type="file" id="sound-file-input" accept="audio/*" style="display:none" aria-label="Upload custom sound">
+
+        <div class="settings-row" style="margin-top:12px;">
+          <div class="settings-row-label">Volume</div>
+          <div class="range-group">
+            <input type="range" id="set-notif-vol"
+              min="0" max="1" step="0.05" value="0.7"
+              aria-label="Notification volume">
+            <span class="range-label" id="set-notif-vol-label">70%</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── WALLPAPER ───────────────────────────── -->
+      <section class="settings-section">
+        <h3 class="settings-section-title">Live Wallpaper</h3>
+
+        <!-- Active status -->
+        <div id="wp-status" class="wallpaper-status" style="display:none;">
+          <div class="wallpaper-status-dot"></div>
+          <span class="wallpaper-status-text">Wallpaper active</span>
+          <button class="remove-btn" id="wp-remove-btn" onclick="Wallpaper.remove(); document.getElementById('wp-status').style.display='none'; UI.toast('Wallpaper removed');">Remove</button>
+        </div>
+
+        <!-- Upload area -->
+        <div class="wallpaper-upload-area" id="wp-upload-area" role="button" tabindex="0"
+          aria-label="Upload wallpaper video">
+          <div class="wallpaper-upload-icon">🎬</div>
+          <div class="wallpaper-upload-text">Click to upload a video wallpaper</div>
+          <div class="wallpaper-upload-sub">MP4, WebM, MOV · Optimized for low-end devices</div>
+        </div>
+
+        <!-- Hidden file input -->
+        <input type="file" id="wp-file-input" accept="video/*" style="display:none" aria-label="Upload wallpaper video">
+
+        <!-- Opacity -->
+        <div class="settings-row">
+          <div class="settings-row-label">Visibility</div>
+          <div class="range-group">
+            <input type="range" id="set-wp-opacity" min="0" max="1" step="0.01" value="0.15"
+              aria-label="Wallpaper opacity">
+            <span class="range-label" id="set-wp-opacity-label">15%</span>
+          </div>
+        </div>
+
+        <!-- Blur -->
+        <div class="settings-row">
+          <div class="settings-row-label">Blur</div>
+          <div class="range-group">
+            <input type="range" id="set-wp-blur" min="0" max="20" step="0.5" value="0"
+              aria-label="Wallpaper blur">
+            <span class="range-label" id="set-wp-blur-label">0px</span>
+          </div>
+        </div>
+
+        <!-- Speed -->
+        <div class="settings-row">
+          <div class="settings-row-label">Speed</div>
+          <div class="range-group">
+            <input type="range" id="set-wp-speed" min="0.1" max="4" step="0.05" value="1"
+              aria-label="Wallpaper playback speed">
+            <span class="range-label" id="set-wp-speed-label">1x</span>
+          </div>
+        </div>
+
+        <!-- Brightness -->
+        <div class="settings-row">
+          <div class="settings-row-label">Brightness</div>
+          <div class="range-group">
+            <input type="range" id="set-wp-brightness" min="0" max="200" step="1" value="100"
+              aria-label="Wallpaper brightness">
+            <span class="range-label" id="set-wp-brightness-label">100%</span>
+          </div>
+        </div>
+
+        <!-- Saturation -->
+        <div class="settings-row">
+          <div class="settings-row-label">Saturation</div>
+          <div class="range-group">
+            <input type="range" id="set-wp-saturation" min="0" max="200" step="1" value="100"
+              aria-label="Wallpaper saturation">
+            <span class="range-label" id="set-wp-saturation-label">100%</span>
+          </div>
+        </div>
+
+        <!-- Contrast -->
+        <div class="settings-row">
+          <div class="settings-row-label">Contrast</div>
+          <div class="range-group">
+            <input type="range" id="set-wp-contrast" min="0" max="200" step="1" value="100"
+              aria-label="Wallpaper contrast">
+            <span class="range-label" id="set-wp-contrast-label">100%</span>
+          </div>
+        </div>
+
+        <!-- Grayscale -->
+        <div class="settings-row">
+          <div class="settings-row-label">Grayscale</div>
+          <div class="range-group">
+            <input type="range" id="set-wp-grayscale" min="0" max="100" step="1" value="0"
+              aria-label="Wallpaper grayscale">
+            <span class="range-label" id="set-wp-grayscale-label">0%</span>
+          </div>
+        </div>
+
+        <!-- Loop -->
+        <div class="settings-row">
+          <div class="settings-row-label">Loop video</div>
+          <label class="toggle">
+            <input type="checkbox" id="set-wp-loop" checked aria-label="Loop wallpaper video">
+            <div class="toggle-track"></div>
+          </label>
+        </div>
+
+        <!-- Muted -->
+        <div class="settings-row">
+          <div class="settings-row-label">Mute video</div>
+          <label class="toggle">
+            <input type="checkbox" id="set-wp-muted" checked aria-label="Mute wallpaper video">
+            <div class="toggle-track"></div>
+          </label>
+        </div>
+
+      </section>
+
+      <!-- ── ABOUT ───────────────────────────────── -->
+      <section class="settings-section">
+        <h3 class="settings-section-title">Keyboard Shortcuts</h3>
+        <div style="display:flex; flex-direction:column; gap:6px;">
+          <div style="display:flex; justify-content:space-between; font-size:12px; color:var(--color-text-secondary);">
+            <span>Start / Pause</span><kbd style="font-family:var(--font-mono); font-size:11px; padding:2px 6px; background:var(--color-surface); border:1px solid var(--color-border); border-radius:4px;">Space</kbd>
+          </div>
+          <div style="display:flex; justify-content:space-between; font-size:12px; color:var(--color-text-secondary);">
+            <span>Reset timer</span><kbd style="font-family:var(--font-mono); font-size:11px; padding:2px 6px; background:var(--color-surface); border:1px solid var(--color-border); border-radius:4px;">R</kbd>
+          </div>
+          <div style="display:flex; justify-content:space-between; font-size:12px; color:var(--color-text-secondary);">
+            <span>Skip session</span><kbd style="font-family:var(--font-mono); font-size:11px; padding:2px 6px; background:var(--color-surface); border:1px solid var(--color-border); border-radius:4px;">S</kbd>
+          </div>
+          <div style="display:flex; justify-content:space-between; font-size:12px; color:var(--color-text-secondary);">
+            <span>Open tasks</span><kbd style="font-family:var(--font-mono); font-size:11px; padding:2px 6px; background:var(--color-surface); border:1px solid var(--color-border); border-radius:4px;">T</kbd>
+          </div>
+          <div style="display:flex; justify-content:space-between; font-size:12px; color:var(--color-text-secondary);">
+            <span>Open analytics</span><kbd style="font-family:var(--font-mono); font-size:11px; padding:2px 6px; background:var(--color-surface); border:1px solid var(--color-border); border-radius:4px;">A</kbd>
+          </div>
+          <div style="display:flex; justify-content:space-between; font-size:12px; color:var(--color-text-secondary);">
+            <span>Open settings</span><kbd style="font-family:var(--font-mono); font-size:11px; padding:2px 6px; background:var(--color-surface); border:1px solid var(--color-border); border-radius:4px;">,</kbd>
+          </div>
+          <div style="display:flex; justify-content:space-between; font-size:12px; color:var(--color-text-secondary);">
+            <span>Close panel</span><kbd style="font-family:var(--font-mono); font-size:11px; padding:2px 6px; background:var(--color-surface); border:1px solid var(--color-border); border-radius:4px;">Esc</kbd>
+          </div>
+          <div style="display:flex; justify-content:space-between; font-size:12px; color:var(--color-text-secondary);">
+            <span>Switch mode</span><kbd style="font-family:var(--font-mono); font-size:11px; padding:2px 6px; background:var(--color-surface); border:1px solid var(--color-border); border-radius:4px;">1</kbd> <kbd style="font-family:var(--font-mono); font-size:11px; padding:2px 6px; background:var(--color-surface); border:1px solid var(--color-border); border-radius:4px;">2</kbd> <kbd style="font-family:var(--font-mono); font-size:11px; padding:2px 6px; background:var(--color-surface); border:1px solid var(--color-border); border-radius:4px;">3</kbd>
+          </div>
+        </div>
+      </section>
+
+    </div><!-- /.panel-body -->
+  </aside>
+
+
+  <!-- ══════════════════════════════════════════════
+       TOAST CONTAINER
+       ══════════════════════════════════════════════ -->
+  <div id="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+
+  <!-- ══════════════════════════════════════════════
+       KEYBOARD HINT BAR
+       ══════════════════════════════════════════════ -->
+  <div id="kb-hint" aria-hidden="true">
+    <div class="kb-key"><kbd>Space</kbd> Start</div>
+    <div class="kb-key"><kbd>T</kbd> Tasks</div>
+    <div class="kb-key"><kbd>A</kbd> Stats</div>
+    <div class="kb-key"><kbd>,</kbd> Settings</div>
+  </div>
+
+
+  <!-- ══════════════════════════════════════════════
+       SCRIPTS (order matters)
+       ══════════════════════════════════════════════ -->
+  <script src="js/storage.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/wallpaper.js"></script>
+  <script src="js/timer.js"></script>
+  <script src="js/tasks.js"></script>
+  <script src="js/analytics.js"></script>
+  <script src="js/dragdrop.js"></script>
+  <script src="js/tasks-ui.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/settings.js"></script>
+  <script src="js/app.js"></script>
+
+</body>
+</html>

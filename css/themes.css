@@ -1,0 +1,101 @@
+/* ============================================================
+   THEMES.CSS — 5 premium dark themes
+   Each theme sets all color tokens via CSS custom properties
+   ============================================================ */
+
+/* ── GRAPHITE (default) ──────────────────────────────────── */
+[data-theme="graphite"] {
+  --color-base:          #111111;
+  --color-surface:       #1a1a1a;
+  --color-surface-2:     #222222;
+  --color-panel-bg:      rgba(17, 17, 17, 0.94);
+  --color-border:        #2e2e2e;
+  --color-ring-track:    #252525;
+
+  --color-text-primary:  #ebebeb;
+  --color-text-secondary:#999999;
+  --color-text-tertiary: #555555;
+
+  --color-accent:        #888888;
+  --color-accent-glow:   rgba(136,136,136,0.25);
+  --color-accent-text:   #111111;
+}
+
+/* ── EMBER ───────────────────────────────────────────────── */
+[data-theme="ember"] {
+  --color-base:          #1a1410;
+  --color-surface:       #221a12;
+  --color-surface-2:     #2a2018;
+  --color-panel-bg:      rgba(26, 20, 16, 0.94);
+  --color-border:        #3a2a1c;
+  --color-ring-track:    #2a1e14;
+
+  --color-text-primary:  #f0e0c8;
+  --color-text-secondary:#b08060;
+  --color-text-tertiary: #604030;
+
+  --color-accent:        #c87840;
+  --color-accent-glow:   rgba(200, 120, 64, 0.3);
+  --color-accent-text:   #1a1410;
+}
+
+/* ── OBSIDIAN ─────────────────────────────────────────────── */
+[data-theme="obsidian"] {
+  --color-base:          #0e0d14;
+  --color-surface:       #161424;
+  --color-surface-2:     #1d1a30;
+  --color-panel-bg:      rgba(14, 13, 20, 0.94);
+  --color-border:        #2a2440;
+  --color-ring-track:    #1d1a30;
+
+  --color-text-primary:  #e8e4f8;
+  --color-text-secondary:#8878c0;
+  --color-text-tertiary: #4840a0;
+
+  --color-accent:        #9070e0;
+  --color-accent-glow:   rgba(144, 112, 224, 0.3);
+  --color-accent-text:   #0e0d14;
+}
+
+/* ── SLATE ───────────────────────────────────────────────── */
+[data-theme="slate"] {
+  --color-base:          #0c1018;
+  --color-surface:       #131924;
+  --color-surface-2:     #1a2030;
+  --color-panel-bg:      rgba(12, 16, 24, 0.94);
+  --color-border:        #1e2d40;
+  --color-ring-track:    #1a2434;
+
+  --color-text-primary:  #d8eaf8;
+  --color-text-secondary:#5888b0;
+  --color-text-tertiary: #2a4860;
+
+  --color-accent:        #38c0d0;
+  --color-accent-glow:   rgba(56, 192, 208, 0.28);
+  --color-accent-text:   #0c1018;
+}
+
+/* ── FOREST ──────────────────────────────────────────────── */
+[data-theme="forest"] {
+  --color-base:          #0c1410;
+  --color-surface:       #121c16;
+  --color-surface-2:     #18261c;
+  --color-panel-bg:      rgba(12, 20, 16, 0.94);
+  --color-border:        #1e3028;
+  --color-ring-track:    #182618;
+
+  --color-text-primary:  #d4ecd8;
+  --color-text-secondary:#5a9870;
+  --color-text-tertiary: #2a5040;
+
+  --color-accent:        #70c890;
+  --color-accent-glow:   rgba(112, 200, 144, 0.28);
+  --color-accent-text:   #0c1410;
+}
+
+/* ── Theme swatch colors (used in settings UI) ───────────── */
+.swatch-graphite { background: radial-gradient(circle at 60% 40%, #888 0%, #333 60%, #111 100%); }
+.swatch-ember    { background: radial-gradient(circle at 60% 40%, #c87840 0%, #604030 60%, #1a1410 100%); }
+.swatch-obsidian { background: radial-gradient(circle at 60% 40%, #9070e0 0%, #4840a0 60%, #0e0d14 100%); }
+.swatch-slate    { background: radial-gradient(circle at 60% 40%, #38c0d0 0%, #2a4860 60%, #0c1018 100%); }
+.swatch-forest   { background: radial-gradient(circle at 60% 40%, #70c890 0%, #2a5040 60%, #0c1410 100%); }

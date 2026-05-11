@@ -1,0 +1,133 @@
+/* ============================================================
+   RESPONSIVE.CSS — Tablet & mobile breakpoints
+   ============================================================ */
+
+/* ── Tablet (≤768px) ─────────────────────────────────────── */
+@media (max-width: 768px) {
+  #topbar {
+    padding: 0 var(--sp-lg);
+    height: 48px;
+  }
+
+  .app-wordmark { display: none; }
+
+  .topbar-center {
+    position: static;
+    transform: none;
+    order: -1;
+  }
+
+  .topbar-left {
+    justify-content: space-between;
+    width: 100%;
+  }
+
+  .mode-btn {
+    font-size: 10px;
+    padding: 4px 10px;
+  }
+
+  .panel {
+    width: 100%;
+    max-width: 420px;
+  }
+
+  #timer-display {
+    font-size: clamp(38px, 10vw, 56px);
+  }
+
+  .ctrl-btn-primary { width: 54px; height: 54px; font-size: 20px; }
+  .ctrl-btn-secondary { width: 36px; height: 36px; font-size: 14px; }
+
+  .stat-grid { grid-template-columns: 1fr 1fr; }
+
+  #kb-hint { display: none; }
+}
+
+/* ── Mobile (≤480px) ─────────────────────────────────────── */
+@media (max-width: 480px) {
+  #topbar {
+    padding: 0 var(--sp-md);
+    flex-wrap: nowrap;
+  }
+
+  .topbar-center {
+    flex: 1;
+  }
+
+  .mode-btn {
+    font-size: 9px;
+    padding: 4px 8px;
+  }
+
+  .panel {
+    width: 100%;
+    max-width: 100%;
+    border-left: none;
+    border-top: 1px solid var(--color-border);
+    top: auto;
+    bottom: 0;
+    height: 85vh;
+    border-radius: var(--r-xl) var(--r-xl) 0 0;
+    transform: translateY(100%);
+  }
+  .panel.open { transform: translateY(0); }
+
+  .panel-header {
+    padding: var(--sp-md);
+  }
+
+  /* Drag handle on mobile panels */
+  .panel-header::before {
+    content: '';
+    position: absolute;
+    top: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 36px;
+    height: 4px;
+    background: var(--color-border);
+    border-radius: 2px;
+  }
+
+  #timer-display {
+    font-size: clamp(42px, 12vw, 52px);
+  }
+
+  .timer-controls { gap: var(--sp-md); }
+
+  .current-task-strip {
+    max-width: calc(100vw - 40px);
+  }
+
+  .stat-grid { grid-template-columns: 1fr 1fr; gap: var(--sp-sm); }
+  .stat-card-value { font-size: 20px; }
+
+  .theme-grid { grid-template-columns: repeat(5, 1fr); gap: 4px; }
+  .theme-swatch-dot { width: 22px; height: 22px; }
+  .theme-swatch-name { font-size: 8px; }
+
+  .topbar-right .icon-btn:nth-child(n+4) { display: none; }
+}
+
+/* ── Short screens (landscape mobile) ───────────────────── */
+@media (max-height: 500px) {
+  #timer-view { gap: var(--sp-lg); }
+
+  #timer-display { font-size: clamp(28px, 6vw, 44px); }
+
+  .timer-controls { gap: var(--sp-md); }
+  .ctrl-btn-primary { width: 48px; height: 48px; font-size: 18px; }
+  .ctrl-btn-secondary { width: 32px; height: 32px; font-size: 13px; }
+
+  .current-task-strip { padding: 6px 12px; }
+
+  #kb-hint { display: none; }
+}
+
+/* ── Large screens ───────────────────────────────────────── */
+@media (min-width: 1400px) {
+  #timer-display { font-size: 80px; }
+
+  .panel { width: 420px; }
+}
